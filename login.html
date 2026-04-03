@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HematTech Login</title>
+<style>
+:root {
+  --bg:#eef2ff;
+  --card:#ffffff;
+  --text:#0f172a;
+  --accent:#6366f1;
+  --accent-hover:#4f46e5;
+}
+body { margin:0; font-family: 'Segoe UI', system-ui; background:var(--bg); display:flex; justify-content:center; align-items:center; height:100vh; }
+.login-box { background:var(--card); padding:40px 30px; border-radius:20px; box-shadow:0 12px 32px rgba(0,0,0,0.1); width:320px; text-align:center; }
+.login-box h1 { margin-bottom:24px; font-size:26px; color:var(--accent); }
+.login-box input { width:100%; padding:12px; margin:10px 0; border-radius:12px; border:1px solid #ccc; font-size:14px; }
+.login-box button { width:100%; padding:12px; margin-top:12px; font-size:16px; border:none; border-radius:12px; background:var(--accent); color:#fff; cursor:pointer; transition:0.3s; }
+.login-box button:hover { background:var(--accent-hover); }
+.login-box p { margin-top:12px; color:red; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="login-box">
+  <h1>HematTech Login</h1>
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <input id="profile" type="file">
+  <button onclick="login()">Login / Register</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem('users')||'{}');
+
+function login(){
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const file = document.getElementById('profile').files[0];
+  const msg = document.getElementById('msg');
+  msg.innerText = '';
+
+  if(!u || !p){ msg.innerText="Enter username & password"; return; }
+
+  if(users[u]){
+    if(users[u].pass !== p){ msg.innerText="Wrong password"; return; }
+    localStorage.setItem('currentUser', u);
+    window.location.href="app.html";
+  } else {
+    if(file){
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        users[u]={pass:p,img:reader.result};
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('currentUser', u);
+        window.location.href="app.html";
+      };
+      reader.readAsDataURL(file);
+    } else {
+      users[u]={pass:p,img:''};
+      localStorage.setItem('users', JSON.stringify(users));
+      localStorage.setItem('currentUser', u);
+      window.location.href="app.html";
+    }
+  }
+}
+</script>
+</body>
+</html> 
